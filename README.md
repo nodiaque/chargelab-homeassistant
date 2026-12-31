@@ -23,13 +23,23 @@ Tested with one charger: Autel MaxiCharger AC Elite (50 A). Only the first port 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
+### One click
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nodiaque&repository=chargelab-homeassistant&category=integration)
+
+1. Click the button. If Home Assistant doesn't know the repository yet, it offers to add it.
+2. Download **ChargeLab (unofficial)** and restart Home Assistant.
+
 ### Marketplace or HACS (custom repository)
 1. Add `https://github.com/nodiaque/chargelab-homeassistant` as a custom repository of type *Integration*.
 2. Download **ChargeLab (unofficial)** and restart Home Assistant.
 
 ### Manual
 Copy `custom_components/chargelab` into `config/custom_components` and restart Home Assistant.
+
+To switch from a manual install to one of the options above, download it there and restart. Keep the ChargeLab entry under **Devices & services**, so you don't have to sign in again.
 <!-- ha-marketplace:exclude-end -->
+
+The icon shows from Home Assistant 2026.3.
 
 ## Configuration
 Go to **Settings > Devices & services > Add integration** and choose **ChargeLab (unofficial)**.
