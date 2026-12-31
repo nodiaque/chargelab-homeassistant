@@ -1,13 +1,14 @@
 {
- "domain": "chargelab",
- "name": "ChargeLab (unofficial)",
- "codeowners": [
-  "@nodiaque"
- ],
- "config_flow": true,
- "documentation": "https://github.com/nodiaque/chargelab-homeassistant",
- "iot_class": "cloud_polling",
- "requirements": [],
- "version": "0.5.0",
- "issue_tracker": "https://github.com/nodiaque/chargelab-homeassistant/issues"
+  "domain": "chargelab",
+  "name": "ChargeLab (unofficial)",
+  "codeowners": [
+    "@nodiaque"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/nodiaque/chargelab-homeassistant",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/nodiaque/chargelab-homeassistant/issues",
+  "requirements": [],
+  "version": "0.5.0"
 }

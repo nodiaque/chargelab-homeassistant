@@ -1,19 +1,105 @@
 # ChargeLab for Home Assistant (unofficial)
 
-Monitor and control a charging station that stays connected to ChargeLab over OCPP.
-Not affiliated with or endorsed by ChargeLab. It uses the same private cloud API as the
-phone app, which may change at any time.
+Monitor and control a home charging station that stays connected to ChargeLab.
+Your charger keeps its own OCPP connection to ChargeLab; this integration only talks to the ChargeLab cloud, like the phone app does.
 
-## Features
-- Start and stop sessions, pause and resume charging ("Charge now")
-- Read and change the weekday and weekend charging schedules (`chargelab.set_schedule`)
-- Current session, last session, monthly and all-time statistics, estimated cost
+> **AI-written:** this integration and its documentation were written by an AI (Claude). See the [AI declaration](AI-DECLARATION.md).
 
-## Install
-Copy `custom_components/chargelab` into your Home Assistant `config/custom_components`
-folder, restart, then add the ChargeLab integration. ChargeLab emails you a sign-in code.
+Not affiliated with or endorsed by ChargeLab. It uses a private API that can change or stop working at any time.
 
-`examples/chargelab_peak_automation.yaml` avoids Hydro-Québec peak events. Adjust the
-sensor names to yours. It rewrites both schedules every 5 minutes.
+## Use cases
+- Pause charging during utility peak events, then resume.
+- Change the weekday and weekend charging windows from automations.
+- Follow energy use and an estimated cost.
 
-Setting the charger's amperage is not supported.
+## Supported devices
+Chargers on a ChargeLab account that you can control in the ChargeLab app.
+Tested with one charger: Autel MaxiCharger AC Elite (50 A). Only the first port of a charger is used.
+
+## Prerequisites
+- A ChargeLab account that signs in with an email address (not Apple or Google sign-in).
+- Your charger ID, such as `AA-00`.
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Marketplace or HACS (custom repository)
+1. Add `https://github.com/nodiaque/chargelab-homeassistant` as a custom repository of type *Integration*.
+2. Download **ChargeLab (unofficial)** and restart Home Assistant.
+
+### Manual
+Copy `custom_components/chargelab` into `config/custom_components` and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
+
+## Configuration
+Go to **Settings > Devices & services > Add integration** and choose **ChargeLab (unofficial)**.
+ChargeLab emails you a code to enter in the second step.
+
+| Field | Description |
+|---|---|
+| Email | The email of your ChargeLab account |
+| Charger ID | Your charger's ID in ChargeLab |
+| Sign-in ID | Leave the default. It is the ChargeLab web app's public client ID |
+
+If the sign-in expires, Home Assistant asks you to sign in again.
+
+## Supported functionality
+
+| Platform | Entity | Description |
+|---|---|---|
+| Switch | Charging | Starts or stops a session |
+| Button | Pause charging / Charge now | Pauses or resumes power without ending the session. The name shows what pressing it does |
+| Switch | Schedule | Turns the whole schedule on or off |
+| Switch | Weekday schedule, Weekend schedule | Off means charging is allowed all day |
+| Time | Weekday start and end, Weekend start and end | The window in which charging is allowed |
+| Number | Electricity rate | Your price per kWh, kept in Home Assistant only (default 0.11 CAD) |
+| Sensor | Status, Maximum power | Charger information |
+| Sensor | Session energy, Current session time, Session start, Started by | Current session |
+| Sensor | Energy, plugged-in time, sessions and estimated cost this month | Monthly statistics |
+| Sensor | Energy all time, Sessions all time | Totals |
+| Sensor | Last session energy | Start, stop, duration and estimated cost are attributes |
+
+## Actions
+`chargelab.set_schedule` changes one schedule in a single save. It applies to every ChargeLab charger you have added.
+
+| Field | Required | Description |
+|---|---|---|
+| `day_type` | yes | `weekday` or `weekend` |
+| `start`, `end` | no | Charging window. Left unchanged if omitted |
+| `active` | no | `false` allows charging all day |
+
+```yaml
+action: chargelab.set_schedule
+data:
+  day_type: weekday
+  start: "20:00"
+  end: "15:55"
+  active: true
+```
+
+The **Schedule** switch must be on for any window to apply.
+
+## Data updates
+The integration polls ChargeLab every 30 seconds. Session history is refreshed every 15 minutes.
+
+## Example
+[`examples/chargelab_peak_automation.yaml`](examples/chargelab_peak_automation.yaml) avoids Hydro-Québec peak events.
+Change the sensor names to yours. It rewrites both schedules every 5 minutes, so it overrides manual schedule changes.
+
+## Known limitations
+- After a session is stopped, unplug the car before charging again.
+- The charger's amperage cannot be set, and reward balances are not shown.
+- Costs are estimates: energy times your rate, without taxes or tiers.
+
+## Troubleshooting
+- **No code received:** check the email address and your spam folder, and that the account does not use Apple or Google sign-in.
+- **Totals are unavailable:** the full session history could not be read. Check the log.
+- **Reporting a problem:** open an [issue](https://github.com/nodiaque/chargelab-homeassistant/issues) with the log. Diagnostics hide personal fields automatically, but read the file before you share it.
+
+<!-- ha-marketplace:exclude-start -->
+## Removal
+Delete the integration under **Settings > Devices & services**, then remove it from the Marketplace or delete `custom_components/chargelab`, and restart.
+
+## License
+[MIT](LICENSE)
+<!-- ha-marketplace:exclude-end -->
