@@ -1,0 +1,6 @@
+{"config": {
+ "step": {
+  "user": {"title": "ChargeLab sign-in", "data": {"email": "Email", "charger": "Charger ID (like AA-00)", "client_id": "Sign-in ID from charge.id"}},
+  "code": {"title": "Enter the code from your email", "data": {"code": "Code"}}},
+ "error": {"failed": "ChargeLab refused: {error}"},
+ "abort": {"already_configured": "Already set up", "reauth_successful": "Signed in again"}}}

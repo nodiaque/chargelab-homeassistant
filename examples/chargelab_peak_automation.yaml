@@ -1,0 +1,74 @@
+alias: ChargeLab - avoid Hydro-Quebec peak events
+description: >-
+  Blocks only the next announced peak event (from 5 minutes before it until it ends),
+  otherwise leaves charging unrestricted. Controls both ChargeLab schedules.
+mode: queued
+max: 3
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.credit_hivernal_residentiel_cpc_d_peak_event_today_am
+      - binary_sensor.credit_hivernal_residentiel_cpc_d_peak_event_today_pm
+      - binary_sensor.credit_hivernal_residentiel_cpc_d_peak_event_tomorrow_am
+      - binary_sensor.credit_hivernal_residentiel_cpc_d_peak_event_tomorrow_pm
+      - binary_sensor.hydro_quebec_home_morning_peak_today
+      - binary_sensor.hydro_quebec_home_evening_peak_today
+      - binary_sensor.hydro_quebec_home_morning_peak_tomorrow
+      - binary_sensor.hydro_quebec_home_evening_peak_tomorrow
+  - trigger: time_pattern
+    minutes: "/5"
+  - trigger: homeassistant
+    event: start
+conditions:
+  # If neither source is reporting, leave the schedule as it is.
+  - condition: template
+    value_template: >-
+      {{ expand('binary_sensor.credit_hivernal_residentiel_cpc_d_peak_event_today_am',
+                'binary_sensor.hydro_quebec_home_morning_peak_today')
+         | rejectattr('state', 'in', ['unavailable', 'unknown']) | list | count > 0 }}
+actions:
+  - variables:
+      peak: >-
+        {% set a = 'binary_sensor.credit_hivernal_residentiel_cpc_d_peak_event_' %}
+        {% set b = 'binary_sensor.hydro_quebec_home_' %}
+        {% set slots = [
+          (0, 10, a ~ 'today_am',    b ~ 'morning_peak_today'),
+          (0, 20, a ~ 'today_pm',    b ~ 'evening_peak_today'),
+          (1, 10, a ~ 'tomorrow_am', b ~ 'morning_peak_tomorrow'),
+          (1, 20, a ~ 'tomorrow_pm', b ~ 'evening_peak_tomorrow')] %}
+        {% set ns = namespace(found='none') %}
+        {% for day, hour, first, second in slots %}
+          {% set end = today_at('%02d:00' | format(hour)) + timedelta(days=day) %}
+          {% if ns.found == 'none' and (is_state(first, 'on') or is_state(second, 'on'))
+                and end > now() and end - now() <= timedelta(hours=24) %}
+            {% set ns.found = 'am' if hour == 10 else 'pm' %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.found }}
+  - repeat:
+      for_each:
+        - weekday
+        - weekend
+      sequence:
+        - choose:
+            - conditions: "{{ peak == 'am' }}"
+              sequence:
+                - action: chargelab.set_schedule
+                  data:
+                    day_type: "{{ repeat.item }}"
+                    start: "10:00"
+                    end: "05:55"
+                    active: true
+            - conditions: "{{ peak == 'pm' }}"
+              sequence:
+                - action: chargelab.set_schedule
+                  data:
+                    day_type: "{{ repeat.item }}"
+                    start: "20:00"
+                    end: "15:55"
+                    active: true
+          default:
+            - action: chargelab.set_schedule
+              data:
+                day_type: "{{ repeat.item }}"
+                active: false

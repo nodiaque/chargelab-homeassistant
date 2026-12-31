@@ -1,0 +1,22 @@
+set_schedule:
+  name: Set charging schedule
+  description: Change the weekday or weekend schedule in one save.
+  fields:
+    day_type:
+      name: Days
+      required: true
+      selector:
+        select:
+          options: [weekday, weekend]
+    start:
+      name: Start
+      selector:
+        time:
+    end:
+      name: End
+      selector:
+        time:
+    active:
+      name: Enabled
+      selector:
+        boolean:
