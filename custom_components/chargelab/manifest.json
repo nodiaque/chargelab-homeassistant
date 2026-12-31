@@ -1,6 +1,9 @@
 {
   "domain": "chargelab",
   "name": "ChargeLab (unofficial)",
+  "categories": [
+    "energy.ev_charging"
+  ],
   "codeowners": [
     "@nodiaque"
   ],
