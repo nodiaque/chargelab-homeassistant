@@ -102,4 +102,6 @@ Delete the integration under **Settings > Devices & services**, then remove it f
 
 ## License
 [MIT](LICENSE)
+
+The ChargeLab icon in `custom_components/chargelab/brand/` belongs to ChargeLab and is not covered by the MIT licence. It is used only to identify the service.
 <!-- ha-marketplace:exclude-end -->
