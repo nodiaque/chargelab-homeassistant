@@ -12,11 +12,14 @@ class RateNumber(ChargeLabEntity, RestoreNumber):
 
     _attr_name = "Electricity rate"
     _attr_native_min_value = 0
-    _attr_native_max_value = 2
+    _attr_native_max_value = 1000  # Some currencies have small units.
     _attr_native_step = 0.001
-    _attr_native_unit_of_measurement = "CAD/kWh"
     _attr_mode = NumberMode.BOX
     _attr_native_value = 0.11
+
+    @property
+    def native_unit_of_measurement(self):
+        return f"{self.hass.config.currency}/kWh"
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()

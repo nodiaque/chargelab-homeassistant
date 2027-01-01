@@ -88,7 +88,7 @@ HISTORY = {
     "month_energy": ("Energy this month", "kWh", SensorDeviceClass.ENERGY, True),
     "month_time": ("Plugged-in time this month", "h", SensorDeviceClass.DURATION, True),
     "month_sessions": ("Sessions this month", None, None, True),
-    "month_cost": ("Estimated cost this month", "CAD", SensorDeviceClass.MONETARY, True),
+    "month_cost": ("Estimated cost this month", None, SensorDeviceClass.MONETARY, True),
     "total_energy": ("Energy all time", "kWh", SensorDeviceClass.ENERGY, False),
     "total_sessions": ("Sessions all time", None, None, False),
 }
@@ -104,6 +104,12 @@ class HistorySensor(ChargeLabEntity, SensorEntity):
         self._attr_device_class = device_class
         if device_class == SensorDeviceClass.ENERGY:
             self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    @property
+    def native_unit_of_measurement(self):
+        if self.device_class == SensorDeviceClass.MONETARY:
+            return self.hass.config.currency
+        return self._attr_native_unit_of_measurement
 
     @property
     def available(self):

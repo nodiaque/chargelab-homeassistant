@@ -62,7 +62,7 @@ If the sign-in expires, Home Assistant asks you to sign in again.
 | Switch | Schedule | Turns the whole schedule on or off |
 | Switch | Weekday schedule, Weekend schedule | Off means charging is allowed all day |
 | Time | Weekday start and end, Weekend start and end | The window in which charging is allowed |
-| Number | Electricity rate | Your price per kWh, kept in Home Assistant only (default 0.11 CAD) |
+| Number | Electricity rate | Your price per kWh in your Home Assistant currency, kept in Home Assistant only (default 0.11) |
 | Sensor | Status, Maximum power | Charger information |
 | Sensor | Session energy, Current session time, Session start, Started by | Current session |
 | Sensor | Energy, plugged-in time, sessions and estimated cost this month | Monthly statistics |
@@ -104,7 +104,7 @@ Change the sensor names to yours. It rewrites both schedules every 5 minutes, so
 ## Troubleshooting
 - **No code received:** check the email address and your spam folder, and that the account does not use Apple or Google sign-in.
 - **Totals are unavailable:** the full session history could not be read. Check the log.
-- **Reporting a problem:** open an [issue](https://github.com/nodiaque/chargelab-homeassistant/issues) with the log. Diagnostics hide personal fields automatically, but read the file before you share it.
+- **Reporting a problem:** open an [issue](https://github.com/nodiaque/chargelab-homeassistant/issues) with the log. Diagnostics contain only the charger model, status, schedule, energy figures and the last error type, with no account or charger IDs. Check the log for personal details before you share it.
 
 <!-- ha-marketplace:exclude-start -->
 ## Removal
