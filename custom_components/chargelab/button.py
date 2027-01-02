@@ -1,8 +1,13 @@
+import asyncio
+
 from homeassistant.components.button import ButtonEntity
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import ChargeLabError
 from .entity import ChargeLabEntity
+
+# Seconds between checks that ChargeLab really applied a pause or resume.
+CHECKS = (1, 2, 3, 4)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -27,14 +32,35 @@ class PauseResumeButton(ChargeLabEntity, ButtonEntity):
 
     @property
     def available(self):
-        return super().available and self.coordinator.data["blocked"] is not None
+        data = self.coordinator.data
+        if not super().available or data["blocked"] is None:
+            return False
+        # ChargeLab ignores a pause while no schedule is on. Resuming always works, and
+        # must stay possible: ChargeLab can keep reporting an old pause.
+        schedule = data["schedule"]
+        return data["blocked"] or not schedule or schedule.get("active") is not False
 
     async def async_press(self):
         data = self.coordinator.data
+        charger_id, port_id = data["charger"]["chargerId"], data["port_id"]
+        # Do what the label says, even if the state changed a moment ago.
+        pause = not data["blocked"]
         try:
-            # Do what the label says, even if the state changed a moment ago.
-            await self.api.set_power_block(
-                data["charger"]["chargerId"], data["port_id"], not data["blocked"])
+            await self.api.set_power_block(charger_id, port_id, pause)
+            applied = await self._applied(charger_id, port_id, pause)
         except ChargeLabError as err:
             raise HomeAssistantError(str(err)) from err
-        await self.coordinator.async_request_refresh()
+        finally:
+            await self.coordinator.async_request_refresh()
+        if not applied:
+            # ChargeLab reports success even when it ignores the request.
+            raise HomeAssistantError(
+                "ChargeLab did not pause charging. Pausing only works while a charging "
+                "schedule is on." if pause else "ChargeLab did not resume charging.")
+
+    async def _applied(self, charger_id, port_id, pause):
+        for seconds in CHECKS:
+            await asyncio.sleep(seconds)
+            if bool(await self.api.power_blocked(charger_id, port_id)) == pause:
+                return True
+        return False

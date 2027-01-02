@@ -57,8 +57,8 @@ If the sign-in expires, Home Assistant asks you to sign in again.
 
 | Platform | Entity | Description |
 |---|---|---|
-| Switch | Charging | Starts or stops a session |
-| Button | Pause charging / Charge now | Pauses or resumes power without ending the session. The name shows what pressing it does |
+| Switch | Charging | Starts or stops a session. **After stopping, you must unplug the car to charge again** |
+| Button | Pause charging / Charge now | Pauses or resumes power without ending the session. The name shows what pressing it does. Pausing is unavailable while **Schedule** is off, because ChargeLab ignores it then |
 | Switch | Schedule | Turns the whole schedule on or off |
 | Switch | Weekday schedule, Weekend schedule | Off means charging is allowed all day |
 | Time | Weekday start and end, Weekend start and end | The window in which charging is allowed |
@@ -92,11 +92,34 @@ The **Schedule** switch must be on for any window to apply.
 ## Data updates
 The integration polls ChargeLab every 30 seconds. Session history is refreshed every 15 minutes.
 
+## Ask before ending a session
+An integration can't add a confirmation to its own switch, but a dashboard card can. Add a *Manual* card with your switch's entity ID:
+
+```yaml
+type: tile
+entity: switch.chargelab_aa_00_charging
+tap_action:
+  action: toggle
+  confirmation:
+    text: >-
+      Turning this off ends the session. You will have to unplug the car
+      to charge again. Continue?
+icon_tap_action:
+  action: toggle
+  confirmation:
+    text: >-
+      Turning this off ends the session. You will have to unplug the car
+      to charge again. Continue?
+```
+
+It also asks when you turn the switch on. Automations and the device page don't ask.
+
 ## Example
 [`examples/chargelab_peak_automation.yaml`](examples/chargelab_peak_automation.yaml) avoids Hydro-Québec peak events.
 Change the sensor names to yours. It rewrites both schedules every 5 minutes, so it overrides manual schedule changes.
 
 ## Known limitations
+- ChargeLab only pauses charging while a charging schedule is on. Resume before you turn the schedule off: otherwise ChargeLab may keep reporting a pause while the car charges. **Charge now** clears that.
 - After a session is stopped, unplug the car before charging again.
 - The charger's amperage cannot be set, and reward balances are not shown.
 - Costs are estimates: energy times your rate, without taxes or tiers.
